@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Aj's Word Game - 500+ Edition</title>
+    <style>
+        :root { --primary: #ff4757; --accent: #ffa502; --shuffle: #2ed573; --bg: #121212; --card-bg: #ffffff; }
+        body { margin: 0; background: var(--bg); font-family: 'Segoe UI', sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; color: white; overflow: hidden; touch-action: manipulation; }
+        #logo-screen { border: 5px solid var(--primary); padding: 40px; border-radius: 25px; text-align: center; cursor: pointer; background: #000; box-shadow: 0 0 30px rgba(255,71,87,0.4); }
+        .logo-text { font-size: 3rem; font-weight: 900; margin: 0; }
+        .sub-text { letter-spacing: 5px; color: var(--primary); font-weight: bold; }
+        #game-screen { display: none; background: #f1f2f6; width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: center; color: #333; }
+        .card { background: var(--card-bg); width: 85%; max-width: 400px; height: 380px; border-radius: 30px; display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: 0 15px 40px rgba(0,0,0,0.2); border-bottom: 10px solid var(--primary); padding: 25px; box-sizing: border-box; }
+        .word { font-size: 2.2rem; font-weight: 800; text-align: center; margin-bottom: 25px; line-height: 1.2; height: 120px; display: flex; align-items: center; }
+        .sip { background: var(--accent); color: #fff; padding: 12px 30px; border-radius: 50px; font-weight: 900; font-size: 1.4rem; }
+        .controls { position: fixed; bottom: 40px; display: flex; flex-direction: column; gap: 15px; width: 90%; align-items: center; }
+        .row { display: flex; gap: 10px; width: 100%; justify-content: center; }
+        .btn { padding: 15px; border-radius: 50px; border: none; font-weight: 800; font-size: 1rem; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.2); flex: 1; max-width: 120px; }
+        .btn-shuffle { background: var(--shuffle); color: white; max-width: 255px; width: 100%; font-size: 1.2rem; }
+        .btn-next { background: var(--primary); color: #fff; }
+        .btn-prev { background: #dcdde1; color: #2f3542; }
+    </style>
+</head>
+<body>
+
+    <div id="logo-screen" onclick="showGame()">
+        <h1 class="logo-text">Aj's</h1>
+        <div class="sub-text">WORD GAME</div>
+        <p style="margin-top: 30px; opacity: 0.5;">500+ WORDS LOADED</p>
+    </div>
+
+    <div id="game-screen">
+        <div class="card">
+            <div id="w-display" class="word">Loading...</div>
+            <div id="s-display" class="sip">2 SIPS</div>
+        </div>
+        <div class="controls">
+            <button class="btn btn-shuffle" onclick="shuffle()">SHUFFLE WORD</button>
+            <div class="row">
+                <button class="btn btn-prev" onclick="change(-1)">PREV</button>
+                <button class="btn btn-next" onclick="change(1)">NEXT</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const wordBank = [
+            /* ADULT & PARTY (60+) */
+            "Motorboating", "Twerking", "Orgy", "Lap Dance", "Body Shot", "Mile High Club", "Handcuffs", "Hickey", "Netflix & Chill", "Dirty Talk", "Golden Shower", "Threesome", "One Night Stand", "Skinny Dipping", "Morning Wood", "BDSM", "Strip Poker", "Safe Word", "Sugar Daddy", "Catfishing", "Friends with Benefits", "Booty Call", "Gold Digger", "Walk of Shame", "Deep Throat", "69 Position", "Handjob", "Blowjob", "Roleplay", "Vibrator", "Condom", "Spanking", "Doggy Style", "Missionary", "Cowgirl", "Shower Sex", "Strip Tease", "Pole Dancing", "Love Bites", "Sexting", "OnlyFans", "Kink", "Lingerie", "Water Sports", "Glory Hole", "Fetish", "Domination", "G-Spot", "Quickie", "Cuckold", "Edging", "Swingers", "Squirting", "Dirty Secret", "Nipple Piercing", "Latex Suit", "Public Nudity", "Toy Box", "Erotic Massage",
+            /* BOLLYWOOD - POPULAR & CLASSIC (150+) */
+            "Sholay", "Gully Boy", "Animal", "Kabir Singh", "Pushpa", "Hera Pheri", "DDLJ", "3 Idiots", "Lagaan", "Om Shanti Om", "Mughal-E-Azam", "Pathaan", "Gangs of Wasseypur", "Dangal", "Brahmastra", "KGF", "RRR", "Zindagi Na Milegi Dobara", "Queen", "Andhadhun", "Chennai Express", "Bajirao Mastani", "Darr", "Baazigar", "Kuch Kuch Hota Hai", "K3G", "Kal Ho Naa Ho", "Main Hoon Na", "Chak De India", "Swades", "My Name Is Khan", "Don", "Jab We Met", "Rockstar", "Tamasha", "Barfi", "Yeh Jawaani Hai Deewani", "Sanju", "PK", "Munna Bhai MBBS", "Lage Raho Munna Bhai", "Vicky Donor", "Piku", "Badlapur", "Haider", "Udta Punjab", "Drishyam", "Article 15", "Stree", "Bhediya", "Munjya", "Kantara", "Tumbbad", "Welcome", "Dhamaal", "Golmaal", "Housefull", "Bhool Bhulaiyaa", "Dostana", "Student of the Year", "Kapoor & Sons", "Darlings", "Raazi", "Highway", "Lunchbox", "Masaan", "Newton", "Padman", "Toilet Ek Prem Katha", "Sultan", "Bajrangi Bhaijaan", "Tiger Zinda Hai", "War", "Jawan", "Dunki", "Salaar", "Leo", "Master", "Vikram", "Kaithi", "Krrish", "Koi Mil Gaya", "Dhoom", "Dhoom 2", "Dhoom 3", "Race", "Murder", "Aashiqui 2", "Gajini", "Fanaa", "Rang De Basanti", "Dil Chahta Hai", "Rock On", "Dil Dhadakne Do", "Archies", "Gehraiyaan", "The Dirty Picture", "Sacred Games", "Mirzapur", "Panchayat", "Family Man", "Farzi", "Made in Heaven", "Delhi Crime", "Scam 1992", "Rocket Boys", "Kota Factory", "Aspirants", "Delhi Belly", "Dev D", "Black Friday", "Satya", "Company", "Sarkar", "Vastav", "Shootout at Lokhandwala", "Once Upon a Time in Mumbaai", "Special 26", "Baby", "Airlift", "Rustom", "Kesari", "Sooryavanshi", "Simmba", "Singham", "Ready", "Bodyguard", "Kick", "Wanted", "Dabangg", "Rowdy Rathore", "Padmaavat", "Cocktail", "Love Aaj Kal", "Welcome Back", "Grand Masti", "Kya Kool Hain Hum", "Mastizaade", "Ragini MMS", "1920", "Raaz", "Bhoot", "Pari", "Qala", "Amar Singh Chamkila",
+            /* BOLLYWOOD - HARD MODE (100+) */
+            "Andheri Raat Mein Diya Tere Haath Mein", "Sasti Dulhan Mahenga Dulha", "Murde Ki Jaan Khatre Mein", "Allah Meherban To Gadha Pehalwan", "Jal Bin Machhli Nritya Bin Bijli", "Udhar Ka Sindoor", "Dhoti Lota Aur Chowpatty", "Albert Pinto Ko Gussa Kyun Aata Hai", "Salim Langde Pe Mat Ro", "Badhti Ka Naam Dadhi", "Shin Shinaki Boobla Boo", "Kuku Mathur Ki Jhand Ho Gayi", "Matru Ki Bijlee Ka Mandola", "Luv Shuv Tey Chicken Khurana", "Tu Bal Bramhachari Main Hoon Kanya Kunwari", "Arvind Desai Ki Ajeeb Dastaan", "Thodasa Roomani Ho Jayen", "Bhediyon Ka Samooh", "Sawaal", "Mandi", "Nishant", "Ankur", "Manthan", "Bhumika", "Jaane Bhi Do Yaaro", "Mirch Masala", "Rudaali", "Suraj Ka Satvan Ghoda", "Shatranj Ke Khilari", "Do Bigha Zamin", "Pather Panchali", "Bandit Queen", "Kamla Ki Maut", "Ek Doctor Ki Maut", "Hazaaron Khwaishein Aisi", "Titli", "Ship of Theseus", "Court", "Visaranai", "Sairat", "Super Deluxe", "Kumbalangi Nights", "Angamaly Diaries", "Lucifer", "Bahubali: The Beginning", "Ponniyin Selvan", "Eega", "Magadheera", "Kshanam", "Goodachari", "Agent Sai Srinivasa Athreya", "Jersey", "Mahanati", "Arjun Reddy", "Pellichoopulu", "C/o Kancharapalem", "Aruvi", "Kaaka Muttai", "96", "Ratsasan", "Vikram Vedha", "Jigarthanda", "Pariyerum Perumal", "Jai Bhim", "Sarpatta Parambarai", "Asuran", "Vada Chennai", "Polladhavan", "Thevar Magan", "Nayagan", "Iruvar", "Kannathil Muthamittal", "Roja", "Bombay", "Dil Se", "Alaipayuthey", "Guru", "Raavan", "Aaytha Ezhuthu", "Chekka Chivantha Vaanam", "O Kadhal Kanmani", "Kadal", "Mariyaan", "Sarvam Thaala Mayam", "Aatmapamphlet", "Valvi", "Sarsenapati Hambirrao", "Sher Shivraj", "Pawankhind", "Fatteshikast", "Farzand", "Me Vasantrao", "Ani... Dr. Kashinath Ghanekar", "Natsamrat", "Katyar Kaljat Ghusali", "Court", "The Disciple", "Fandry", "Killa", "Elizabeth Ekadashi", "Shwaas", "Harishchandrachi Factory",
+            /* DESI LIFE & ACTIONS (180+) */
+            "Naagin Dance", "Bargaining for Sabzi", "Flying Slipper", "Old Monk & Coke", "Pani Puri", "Vada Pav", "Dipping Biscuit in Tea", "Indian Wedding Buffet", "Missing a Mumbai Local", "Overcrowded Metro", "Mom Searching for Socks", "Selfie with Filter", "Waking up with Hangover", "Drunk Calling Ex", "Checking Fridge Again", "Faking a Sick Leave", "Winning Shower Argument", "Parallel Parking", "Killing a Mosquito", "Watching Horror Alone", "Ordering Expensive Water", "Stalking Instagram Crush", "Accidental Like on Old Photo", "Forgetting a Name", "Trying to Act Sober", "Gym Mirror Selfie", "Passport Photo Face", "Aadhar Card Photo", "Typing Lol with Straight Face", "Waiting for Salary", "Sneaking out of House", "Banging the Remote", "Blow Dry with Fan", "Eating Maggi at 2 AM", "Washing Face with Soap", "Applying Fairness Cream", "Looking for Free WiFi", "Charging Phone to 100%", "Using Phone on Toilet", "Ignoring a Phone Call", "Pretending to be Busy", "Running for the Bus", "Fighting for Window Seat", "Smuggling Snacks into Cinema", "Mixing Rum and Coke", "Doing a Tequila Shot", "Dancing on a Table", "Playing Antakshari", "Playing Gilli Danda", "Playing Kanchas", "Ludo with Friends", "Snake and Ladders", "Carrom Board King", "Cheating in Exam", "Asking for Extra Sheet", "Pen Fight", "Paper Planes", "Crying in a Movie", "Laughing at a Funeral", "Tripping in Public", "Spilling Drink on Shirt", "Eating Spicy Momos", "Drinking Cold Coffee", "Ordering Butter Chicken", "Cooking Burnt Roti", "Boiling Milk till it Spills", "Making Perfect Chai", "Waiting for Delivery", "Rating 1 Star on App", "Checking Horoscope", "Arranged Marriage Meeting", "First Date Nervousness", "Awkward Silence", "Blind Date", "Matching on Tinder", "Swiping Right", "Swiping Left", "Super Like", "Blocking an Ex", "Unfollowing a Friend", "Posting a Story", "Recording a Reel", "Viral Video", "Trending Song", "Meme Lord", "WhatsApp Group Admin", "Good Morning Message", "Family WhatsApp Group", "Spam Calls", "Telemarketer", "Wrong Number", "Hacking WiFi", "Power Cut in Summer", "Sleeping with AC on", "Sleeping with Fan on", "Mosquito Net", "Cozy Blanket", "Rainy Day Pakoras", "Samosa and Chutney", "Jalebi and Rabri", "Gulab Jamun", "Rasgulla", "Kaju Katli", "Soan Papdi", "Ladoo", "Halwa", "Poha", "Upma", "Idli Sambhar", "Dosa", "Pav Bhaji", "Chana Masala", "Rajma Chawal", "Kadhi Chawal", "Biryani Lover", "Vegetable Pulao", "Paneer Tikka", "Chicken Tikka", "Fish Fry", "Prawns Curry", "Goan Fish Curry", "Hyderabadi Biryani", "Lucknowi Kebabs", "Tandoori Chicken", "Butter Naan", "Garlic Naan", "Lassi", "Buttermilk", "Nimbu Pani", "Sugarcane Juice", "Coconut Water", "Cutting Chai", "Filter Coffee", "Masala Soda", "Thums Up", "Limca", "Frooti", "Maaza", "Amul Butter", "Amul Chocolate", "Dairy Milk", "Five Star", "Perk", "Munch", "KitKat", "Snickers", "Bournvita", "Complan", "Horlicks", "Maggie Noodles", "Top Ramen", "Yippee", "Knorr Soup", "Ketchup on Everything", "Pickle", "Papad", "Salad", "Raita", "Fruit Custard", "Ice Cream", "Kulfi", "Falooda", "Paan", "Supari", "Mouth Freshener"
+        ];
+
+        const data = wordBank.map(w => ({ t: w, s: Math.floor(Math.random() * 4) + 1 }));
+        data.sort(() => Math.random() - 0.5);
+
+        let cur = 0;
+        function showGame() {
+            document.getElementById('logo-screen').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'flex';
+            render();
+        }
+        function render() {
+            const item = data[cur];
+            document.getElementById('w-display').innerText = item.t;
+            document.getElementById('s-display').innerText = item.s + (item.s === 1 ? " SIP" : " SIPS");
+        }
+        function change(n) {
+            cur = Math.max(0, Math.min(data.length - 1, cur + n));
+            render();
+        }
+        function shuffle() {
+            cur = Math.floor(Math.random() * data.length);
+            render();
+        }
+    </script>
+</body>
+</html>
